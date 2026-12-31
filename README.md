@@ -47,13 +47,13 @@ The browser host handles playback, form controls, file I/O, Canvas rendering and
 
 Each 250 ms tick processes due agents in ID order. Initial work is staggered over four seconds. A new task starts 2–5 seconds after completion or failure. Each accepted call costs 100–300 synthetic tokens at an illustrative $1 per million. Rejections consume no tokens. The budget guard can stop a run before a request exceeds $10. Runs end after 4,800 ticks (20 simulated minutes).
 
-| Fault | Model |
-|---|---|
-| Rate limit | Reject roughly 70% of calls before charging |
-| Tool timeout | Perform the action, then lose roughly half of the replies |
-| Infinite loop | Every fourth agent repeats a model call each tick during the fault |
-| API outage | Reject all calls |
-| Token spike | Multiply accepted call size by 8 |
+| CLI ID | Fault | Model |
+|---:|---|---|
+| 0 | Rate limit | Reject roughly 70% of calls before charging |
+| 1 | Tool timeout | Perform the action, then lose roughly half of the replies |
+| 2 | Infinite loop | Every fourth agent repeats a model call each tick during the fault |
+| 3 | API outage | Reject all calls |
+| 4 | Token spike | Multiply accepted call size by 8 |
 
 Immediate retries wait one tick. Backoff waits 1, 2 and 4 seconds with 0–750 ms jitter. Both allow three retries per task. The loop breaker fails a task on its third loop iteration. Idempotency suppresses repeated side effects within the same task while the retry still consumes tokens. A failed task can have committed its side effect. A failed agent returns after cooldown.
 
@@ -68,7 +68,26 @@ bash scripts/engine.sh
 ./dist/chaos 1 1000
 ```
 
-The two arguments select a zero-based fault index from the table and an agent count. The CLI uses seed 42, 10 seconds of incident and 10 seconds of recovery. The default fixture yields 1,737 duplicate actions in baseline mode and 1,737 suppressed repetitions in protected mode. Both consume 1,293,894 simulated tokens.
+The first argument selects a fault ID (0–4) from the table. The second
+selects an agent count (1–2,000, inclusive).
+
+- `./dist/chaos` uses tool timeout (ID 1) and 1,000 agents.
+- `./dist/chaos 3` selects API outage (ID 3), still with 1,000 agents.
+- `./dist/chaos 3 100` selects API outage with 100 agents.
+
+The CLI uses seed 42, 10 seconds of incident and 10 seconds of recovery.
+The default fixture yields 1,737 duplicate actions in baseline mode and
+1,737 suppressed repetitions in protected mode. Both consume 1,293,894
+simulated tokens.
+
+For example, run the API-outage scenario with 100 agents:
+
+```sh
+./dist/chaos 3 100
+```
+
+The CSV has baseline and protected rows. Both have zero duplicates:
+an outage rejects calls rather than performing actions and losing replies.
 
 Use Node 24 and npm to bundle the standalone file and run the integration checks. Install Google Chrome for the Playwright test.
 
