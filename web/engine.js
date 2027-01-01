@@ -7,8 +7,9 @@ export const newEngine = bytes => {
   const points = wasm.blood_alloc(6000 * 4,16)
   const rings = wasm.blood_alloc(256 * 9 * 4,16)
   const racePtr = wasm.blood_alloc(7 * 4,16)
+  const indexPtr = wasm.blood_alloc(10 * 4,16)
   let commandPtr=0,capacity=0
-  if (!ptr || !points || !rings || !racePtr) throw Error('Could not allocate swarm buffers')
+  if (!ptr || !points || !rings || !racePtr || !indexPtr) throw Error('Could not allocate swarm buffers')
   let s,xyz,tracks
   function refresh(){
     s=new Uint32Array(wasm.memory.buffer,ptr,size)
@@ -22,7 +23,14 @@ export const newEngine = bytes => {
     reset:(n,seed)=>checked(wasm.chaos_reset(ptr,size,n,seed)),
     config:(policy,dedupe,budget,guard)=>checked(wasm.chaos_policy(ptr,size,policy,+dedupe,budget,+guard)),
     inject:(id,ticks)=>checked(wasm.chaos_fault(ptr,size,id,ticks)),
-    race(mode,first,phase){
+      indexBlocks(mode,affected,guarded){
+        if(![0,1,2,3].includes(mode)||!Number.isInteger(affected)||affected<0||affected>6||typeof guarded!=='boolean')
+          throw Error('Invalid indexer input')
+        checked(wasm.chaos_index(indexPtr,10,mode,affected,Number(guarded)))
+        const words=new Uint32Array(wasm.memory.buffer,indexPtr,10)
+        return {byHeight:Array.from(words.subarray(0,8)),rows:words[8],correct:words[9]}
+      },
+      race(mode,first,phase){
       if(![0,1,2].includes(mode)||![0,1].includes(first)||![0,1,2,3].includes(phase))throw Error('Invalid race input')
       checked(wasm.chaos_race(racePtr,7,mode,first,phase))
       const [completed,attempts,deliveries,a,b,keyA,keyB]=new Uint32Array(wasm.memory.buffer,racePtr,7)

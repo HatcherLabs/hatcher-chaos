@@ -21,6 +21,47 @@ async function open(width,height,hash=""){
   return page
 }
 try{
+  const capture=JSON.parse(await readFile('examples/slot-33.json','utf8'))
+  for(const [w,h] of [[1280,800],[390,844],[320,640]]){
+    const page=await open(w,h,'#slot-33')
+    const click=sel=>page.locator(sel).click()
+    const download=async()=>{
+      const pending=page.waitForEvent('download')
+      await click('#saveTrace')
+      return JSON.parse(await readFile(await (await pending).path(),'utf8'))
+    }
+    await page.waitForSelector('#modal.chainLab')
+    const time=await page.locator('#clock').innerText()
+    assert.match(await page.locator('#trace').innerText(),/1 \/ 3 in block/)
+    if(w!==320)await page.screenshot({path:'artifacts/slot-'+w+'.png'})
+    for(const [key,run] of Object.entries(capture.runs)){
+      await click('#tab-'+key)
+      assert.equal(await page.locator('.traceRow.cut').count(),run.found_in_block.filter(x=>!x).length)
+      assert.equal(await page.locator('.traceRow .lost').count(),run.times_null.filter(Boolean).length+run.found_in_block.filter(x=>!x).length)
+      if(w===1280)assert.deepEqual((await download()).run,run)
+    }
+    for(const id of ['rpc-lag','stream-gap','redelivery','reorg']){
+      await click('#tab-'+id)
+      await page.locator('#depth').press('Home')
+      assert.equal(await page.locator('.blocks .lost').count(),0)
+      await page.locator('#depth').press('End')
+      assert.equal(await page.locator('.lane:first-child .lost').count(),6)
+      assert.equal(await page.locator('.lane:nth-child(2) .lost').count(),0)
+      assert.ok(await page.locator('#modal').evaluate(d=>d.scrollWidth<=d.clientWidth))
+      if(w===1280){
+        const report=await download()
+        assert.equal(report.scenario,id)
+        assert.equal(report.recovered.correct,8)
+      }
+    }
+    if(w!==320)await page.screenshot({path:'artifacts/reorg-'+w+'.png'})
+    assert.equal(await page.locator('#clock').innerText(),time)
+    await page.keyboard.press('Escape')
+    await click('#chain')
+    await page.waitForSelector('#tab-slot-33[aria-pressed=true]')
+    await click('#close')
+    await page.close()
+  }
   const p=await open(1440,900)
   const tap=sel=>p.locator(sel).click()
   const choose=(sel,v)=>p.locator(sel).selectOption(v)

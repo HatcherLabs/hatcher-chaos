@@ -17,6 +17,21 @@ The browser and native CLI share a deterministic [Blood](https://github.com/anom
 
 Drag the swarm to rotate it. Space pauses playback outside form controls. Stop an active fault using its countdown. Durations use simulation time, including at 5× speed. Changing the population resets the run. Closing the page discards unsaved work.
 
+## [Blockchain infrastructure](https://hatcher.host/opensource/chaos#slot-33)
+
+Open **Blockchain** to pause the swarm. **Slot 33** displays [four offline captures](examples/slot-33.json) from [Surfpool 1.12.0 with SQLite](https://github.com/solana-foundation/surfpool/issues/1062#issuecomment-8282631376). Choose **Between transfers**. All three signatures finalized and the timestamps matched, but the block listed only the last transfer. Compare **After close**, where the restart preserved both signatures. These results describe the local simulator only.
+
+The other tabs run synthetic Blood models. Each height from 101 to 108 has one canonical event. Move **Affected blocks** from zero to six and compare the rows written by each strategy. The score counts heights containing exactly the expected event.
+
+| Experiment | Fault | Recovery assumption |
+|---|---|---|
+| [RPC lag](https://hatcher.host/opensource/chaos#rpc-lag) | Node lacks the latest blocks | A second node has reached the requested height |
+| [Stream gap](https://hatcher.host/opensource/chaos#stream-gap) | A subscription disconnects after block 102 | History is available from the saved checkpoint |
+| [Redelivery](https://hatcher.host/opensource/chaos#redelivery) | Notifications repeat from block 103 | Writes remember stable event IDs |
+| [Chain reorg](https://hatcher.host/opensource/chaos#reorg) | Another branch replaces provisional blocks | Writes wait for the final branch |
+
+These simplified models assume successful recovery and omit latency and storage costs. **Save data** downloads the selected result as JSON. These snapshots are separate from the swarm's replay format. No RPC endpoint, wallet or network access is required.
+
 ## [Two agents, one job](https://hatcher.host/opensource/chaos#job-race)
 
 Open **Job race** to give both agents job #42 in the same tick. The task is to email one receipt. Retries are off. Switch strategies at any step, change who acts first or press **Replay** to watch the race.
@@ -35,6 +50,7 @@ Thanks to [OpenDKG](https://www.reddit.com/r/SideProject/comments/1yy1kt8/commen
 
 ## What Blood does
 
+- [chain.blood](engine/chain.blood) counts indexed events by height for four synthetic blockchain scenarios.
 - [race.blood](engine/race.blood) simulates both workers and the receiving inbox with a deterministic tie-breaker.
 - [main.blood](engine/main.blood) advances the per-agent state machines, schedules retries, applies faults and enforces the spending limit.
 - [replay.blood](engine/replay.blood) applies timestamped commands to a clean state. Both native and browser builds call the same code.

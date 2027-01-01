@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'">
-<meta name="description" content="Run 1,000 simulated AI agents, drop tool acknowledgements and see which retries repeat an action. Powered by Blood and WebAssembly.">
+<meta name="description" content="Simulate agent failures and blockchain indexing faults. Inspect Slot 33, an offline Surfpool recording, and compare recovery strategies in Blood and WebAssembly.">
 <meta property="og:title" content="Hatcher Chaos · Agent simulator">
 <meta property="og:description" content="What happens when a tool succeeds but the reply never arrives? Inject a fault and compare the same run with safeguards.">
 <meta property="og:type" content="website">
@@ -16,6 +16,7 @@
 <div class="brand"><img src="hatcher.png" alt="">Hatcher <span>Chaos</span></div>
 <span class="subtitle">Agent simulator</span>
 <div class="spacer"></div>
+<button id="chain" aria-label="Blockchain" title="Blockchain · Slot 33 and indexer simulations"><i data-icon="Blocks"></i><span>Blockchain</span></button>
 <button id="race" title="Two agents, one job"><i data-icon="GitFork"></i><span>Job race</span></button>
 <button id="guide" class="plain" title="Simulator guide"><i data-icon="BookOpen"></i><span>Guide</span></button>
 <button id="compare"><i data-icon="GitCompareArrows"></i><span>Compare</span></button>

@@ -1,0 +1,27 @@
+namespace chaos
+
+test "indexer faults and recovery preserve unaffected heights" {
+    let rows: Vec<u32> = Vec.filled(10, 0)
+    for mode in 0..4 {
+        for n in 0..7 {
+            assert index_blocks(mut rows, mode.to_u32(), n.to_u32(), 0) == 1
+            assert rows[9] == 8 - n.to_u32()
+            assert rows[8] == (if mode < 2 { 8 - n.to_u32() } else { 8 + n.to_u32() })
+            assert rows[0] == 1 && rows[1] == 1
+            assert index_blocks(mut rows, mode.to_u32(), n.to_u32(), 1) == 1
+            for i in 0..8 { assert rows[i] == 1 }
+            assert rows[8] == 8 && rows[9] == 8
+        }
+    }
+}
+
+test "bad indexer arguments leave the output untouched" {
+    let rows: Vec<u32> = Vec.filled(10, 77)
+    let small: Vec<u32> = Vec.filled(9, 77)
+    assert index_blocks(mut small, 0, 0, 0) == 0
+    assert index_blocks(mut rows, 4, 1, 0) == 0
+    assert index_blocks(mut rows, 0, 7, 0) == 0
+    assert index_blocks(mut rows, 0, 1, 2) == 0
+    for v in rows { assert v == 77 }
+    for v in small { assert v == 77 }
+}

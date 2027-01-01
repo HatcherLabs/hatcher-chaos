@@ -221,3 +221,76 @@ dialog.racing{width:min(540px,95vw);padding:22px 26px}
   .racing .intro,#outcome{margin:6px 0}.raceMap{padding:8px 0}
   .raceActions{margin-top:8px}#phases{padding-top:6px}
 }
+
+/* Blockchain experiments share the swarm dialog and pause behavior. */
+#chain{background:#242241;border-color:#494375;color:#c5bfff}
+#chain:hover{background:#363255}
+dialog.chainLab{width:min(720px,96vw);padding:22px 26px;max-height:94dvh}
+.chainLab .choices{display:flex;padding:4px;gap:3px;background:#091322;border:1px solid var(--line);border-radius:11px;margin:14px 0}
+.chainLab .choices button{padding:0 4px;flex:1;background:transparent;border:0;color:#b1c0d7;border-radius:7px;line-height:1.16}
+.chainLab .choices button[aria-pressed=true]{color:#eeedff;background:#403974}
+.chainLab #experiment button[aria-pressed=true]{color:var(--accent);background:#193b40}
+.chainLab .choices button:hover{background:#283855}
+.chainLab .traceKind{font:500 13px var(--mono);color:var(--accent);margin-top:20px}
+.chainLab .synthetic{color:#c1baff}
+.chainLab p{margin:6px 0 0}
+.chainLab h3{margin:14px 0 10px;color:var(--ink);font:650 17px Space,sans-serif}
+.rail,.blocks{font-size:13px;font-weight:650}
+.rail{padding:8px 0 12px;border:1px solid #293850;border-radius:13px;background:radial-gradient(#25344a .8px,transparent 1px) 0 0/14px 14px,#0b1424}
+.traceRow{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;text-align:center;min-height:44px}
+.traceRow:not(.railHead):before{content:'';position:absolute;left:12.5%;width:75%;height:2px;background:#347871}
+.traceRow.cut:before{width:50%}
+.traceRow.cut:after{content:'';position:absolute;left:62.5%;width:25%;border-top:2px dashed #e6846b}
+.traceRow:not(.railHead)>span,.blocks div{border:1px solid #235755;background:#103032;color:#8ef7da;border-radius:8px}
+.traceRow:not(.railHead)>span{position:relative;z-index:1;margin:auto;padding:7px 0;width:76%;max-width:112px}
+.traceRow:not(.railHead)>span:first-child{width:34px;background:#28365a;border-color:#4b6396;color:#edf1ff}
+.traceRow.railHead{min-height:27px;color:#a6b5ce;font:500 12px var(--mono)}
+.chainLab .traceRow span.lost,.chainLab .blocks .lost{color:#ffb19b;border-color:#84473c;background:#3c2326}
+.traceResult,.chainActions{display:flex;align-items:center;gap:18px;margin-top:16px}
+.traceResult strong{font:700 25px Space,sans-serif;color:var(--accent);white-space:nowrap;letter-spacing:-.7px}
+.traceResult strong.warn{color:#ffab8f}
+.traceResult p{margin:0;font-size:13px}
+.chainActions{justify-content:space-between;font-size:13px;color:var(--muted);padding-top:14px;border-top:1px solid #31425a}
+.chainActions a{color:var(--accent)}
+.chainActions button{flex-shrink:0;height:34px}
+.chainLab #experiment .row{margin-top:17px;font-size:14px}
+.chainLab output{color:var(--accent);font:500 14px var(--mono)}
+.chainLab input[type=range]{margin:14px 0 23px}
+.lane span{font-size:12px;color:#b6c4d9}
+.blocks{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:8px 0 16px}
+.blocks div{padding:7px 0;display:grid;justify-items:center;gap:3px}
+.blocks small{font:500 12px var(--mono);color:var(--ink)}
+.chainLab #trace+p{margin-top:14px;font-size:13px;color:#b4c5db}
+@media(max-width:1110px){nav .subtitle{display:none}}
+@media(max-width:909px){nav button span{display:none}nav button{padding:0;width:36px}nav #chain,nav #race{width:auto;padding:0 10px}nav #chain span,nav #race span{display:inline}}
+@media(max-width:640px){
+  nav{height:auto;flex-wrap:wrap;gap:6px;padding-block:9px}
+  nav #chain,nav #race{order:2;width:calc(50% - 3px);height:32px;font-size:12px}
+  nav #guide,nav #compare,nav #export{width:30px}
+  dialog.chainLab{padding:13px}
+  .chainLab h2{font-size:17px}
+  .chainLab h3{font-size:15px}
+  .chainLab .traceKind{font-size:11px;margin-top:12px}
+  .chainLab p,.traceResult p,.chainLab #trace+p{font-size:12px}
+  .chainLab .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:9px 0}
+  .chainLab #experiment .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chainLab .choices button{font-size:12px;height:30px}
+  .chainLab #tab-slot-33{grid-row:span 2;height:auto}
+  .traceRow.railHead{font-size:10px}
+  .traceRow{font-size:11px;min-height:36px}
+  .traceRow:not(.railHead)>span{width:92%;padding:5px 0}
+  .traceResult{align-items:flex-start;flex-direction:column;gap:2px;margin-top:9px}
+  .traceResult strong{font-size:21px}
+  .chainActions{font-size:11px;padding-top:10px;margin-top:10px;gap:7px}
+  .chainActions button{font-size:12px;padding:0 9px}
+  .blocks{gap:3px;margin-bottom:8px;font-size:10px}
+  .blocks small{font-size:10px}
+  .chainLab #experiment .row{margin-top:10px;font-size:12px}
+  .chainLab input[type=range]{margin-bottom:14px}
+}
+
+.chainLab .choices button{white-space:normal}
+.chainLab details{margin-top:12px;font-size:13px}
+.chainLab summary{cursor:pointer;color:#bbb5ff;min-height:24px}
+.chainLab pre{overflow:auto;background:#0a1220;padding:14px;border-radius:8px;font:12px var(--mono);max-height:200px}
+.chainSr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

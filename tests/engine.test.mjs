@@ -4,6 +4,25 @@ import {readFileSync} from 'node:fs'
 import {newEngine} from '../web/engine.js'
 const bin=readFileSync('web/engine.wasm')
 const engine=()=>newEngine(bin)
+test('block indexer recovers gaps, redeliveries and forks without touching the swarm',()=>{
+  const sim=engine()
+  sim.reset(200,33)
+  sim.step()
+  const snapshot=sim.s.slice()
+  for(let mode=0;mode<4;mode++){
+    for(let n=0;n<=6;n++){
+      const start=mode===0||mode===3?8-n:2
+      const expected=Array(8).fill(1).fill(mode<2?0:2,start,start+n)
+      const before=sim.indexBlocks(mode,n,false)
+      assert.deepEqual(before,{byHeight:expected,rows:mode<2?8-n:8+n,correct:8-n})
+      assert.deepEqual(sim.indexBlocks(mode,n,true),{byHeight:Array(8).fill(1),rows:8,correct:8})
+      assert.deepEqual(before.byHeight,expected)
+    }
+  }
+  for(const args of [[-1,2,true],[4,2,true],[1,7,false],[0,2.1,true],[0,2,1]])
+    assert.throws(()=>sim.indexBlocks(...args),/Invalid indexer/)
+  assert.deepEqual(sim.s,snapshot)
+})
 test('WASM has no imports and matches the native reference fixture',()=>{
   assert.deepEqual(WebAssembly.Module.imports(new WebAssembly.Module(bin)),[])
   const sim=engine()

@@ -1,0 +1,140 @@
+{
+  "source": "https://github.com/solana-foundation/surfpool/issues/1062#issuecomment-8282631376",
+  "environment": "surfpool 1.12.0 / SQLite / offline",
+  "slot": 33,
+  "runs": {
+    "continuous": {
+      "balances": [
+        2000000,
+        2000000
+      ],
+      "statuses": [
+        [
+          33,
+          "finalized",
+          null
+        ],
+        [
+          33,
+          "finalized",
+          null
+        ]
+      ],
+      "found_in_block": [
+        true,
+        true
+      ],
+      "block_timed": true,
+      "times_match": [
+        true,
+        true
+      ],
+      "times_null": [
+        false,
+        false
+      ]
+    },
+    "restart-open": {
+      "balances": [
+        2000000,
+        2000000
+      ],
+      "statuses": [
+        [
+          33,
+          "finalized",
+          null
+        ],
+        [
+          33,
+          "finalized",
+          null
+        ]
+      ],
+      "found_in_block": [
+        false,
+        false
+      ],
+      "block_timed": true,
+      "times_match": [
+        false,
+        false
+      ],
+      "times_null": [
+        true,
+        true
+      ]
+    },
+    "restart-sealed": {
+      "balances": [
+        2000000,
+        2000000
+      ],
+      "statuses": [
+        [
+          33,
+          "finalized",
+          null
+        ],
+        [
+          33,
+          "finalized",
+          null
+        ]
+      ],
+      "found_in_block": [
+        true,
+        true
+      ],
+      "block_timed": true,
+      "times_match": [
+        true,
+        true
+      ],
+      "times_null": [
+        false,
+        false
+      ]
+    },
+    "restart-mixed": {
+      "balances": [
+        2000000,
+        2000000,
+        2000000
+      ],
+      "statuses": [
+        [
+          33,
+          "finalized",
+          null
+        ],
+        [
+          33,
+          "finalized",
+          null
+        ],
+        [
+          33,
+          "finalized",
+          null
+        ]
+      ],
+      "found_in_block": [
+        false,
+        false,
+        true
+      ],
+      "block_timed": true,
+      "times_match": [
+        true,
+        true,
+        true
+      ],
+      "times_null": [
+        false,
+        false,
+        false
+      ]
+    }
+  }
+}

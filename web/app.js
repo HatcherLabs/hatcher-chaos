@@ -1,8 +1,9 @@
+import {openChain,chainIds} from './chain.js'
 import {openRace} from './race.js'
 import { newEngine,replay,readRun } from './engine.js'
 import { sky } from './sky.js'
-import {BookOpen,GitCompareArrows,Download,SlidersHorizontal,ChevronDown,CircleHelp,Zap,Pause,Play,RotateCcw,Maximize,Minimize,Minus,Plus,Scan,SquareTerminal,Trash2,Cpu,Droplet,X,TimerOff,Gauge,Infinity as Loop,CloudOff,Flame,Activity,Repeat2,Copy,DollarSign,ShieldCheck,GitFork,Bot,Mail} from 'lucide'
-const icons={BookOpen,GitCompareArrows,Download,SlidersHorizontal,ChevronDown,CircleHelp,Zap,Pause,Play,RotateCcw,Maximize,Minimize,Minus,Plus,Scan,SquareTerminal,Trash2,Cpu,Droplet,X,TimerOff,Gauge,Loop,CloudOff,Flame,Activity,Repeat2,Copy,DollarSign,ShieldCheck,GitFork,Bot,Mail}
+import {BookOpen,GitCompareArrows,Download,SlidersHorizontal,ChevronDown,CircleHelp,Zap,Pause,Play,RotateCcw,Maximize,Minimize,Minus,Plus,Scan,SquareTerminal,Trash2,Cpu,Droplet,X,TimerOff,Gauge,Infinity as Loop,CloudOff,Flame,Activity,Repeat2,Copy,DollarSign,ShieldCheck,GitFork,Bot,Mail,Blocks} from 'lucide'
+const icons={BookOpen,GitCompareArrows,Download,SlidersHorizontal,ChevronDown,CircleHelp,Zap,Pause,Play,RotateCcw,Maximize,Minimize,Minus,Plus,Scan,SquareTerminal,Trash2,Cpu,Droplet,X,TimerOff,Gauge,Loop,CloudOff,Flame,Activity,Repeat2,Copy,DollarSign,ShieldCheck,GitFork,Bot,Mail,Blocks}
 const $=id=>document.getElementById(id)
 const icon=name=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name].map(([tag,props])=>'<'+tag+' '+Object.entries(props).map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('')+'</svg>'
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon))
@@ -174,21 +175,28 @@ document.onkeydown=e=>{
   if(e.code==='Space'&&!e.target.matches('button,select,input')){e.preventDefault();$('pause').click()}
 }
 function modal(title,content){
-  $('modal').classList.remove('racing')
+  $('modal').classList.remove('racing','chainLab')
   $('modalTitle').textContent=title
   $('body').innerHTML=content
   $('modal').showModal()
 }
 $('race').onclick=()=>openRace(sim,modal,icon)
-function linkedRace(){
+$('chain').onclick=()=>openChain(sim,modal,icon,saveJson)
+function linkedDemo(){
+  const id=location.hash.slice(1)
+  if(chainIds.includes(id)){
+    if(!$('modal').open)openChain(sim,modal,icon,saveJson,id)
+    else if($('modal').classList.contains('chainLab'))document.getElementById('tab-'+id).click()
+  }
   if(location.hash==='#job-race'&&!$('modal').open)$('race').click()
 }
-window.addEventListener('hashchange',linkedRace)
+window.addEventListener('hashchange',linkedDemo)
 $('close').onclick=()=>$('modal').close()
 $('modal').onclick=e=>{if(e.target===$('modal'))$('modal').close()}
 document.querySelectorAll('[data-help]').forEach(el=>el.onclick=e=>{e.preventDefault();const [name,text]=help[+el.dataset.help];modal(name,'<p>'+text+'</p>')})
 $('guide').onclick=()=>modal('Simulation guide',
  '<p>Each point is an agent running synthetic tasks. Drag to rotate, click a point to inspect it, or press Space to pause. Changing the swarm size resets the run.</p>'+
+ '<h3>Blockchain</h3><p>Inspect four recorded Surfpool runs in Slot 33. Switch to a simulated fault to compare two indexers across eight blocks. Each experiment has its own JSON download and leaves the swarm unchanged.</p>'+
  '<h3>Two agents, one job</h3><p>Open Job race to follow one email through two workers with retries off. The swarm pauses during this separate experiment. It does not change your exported run.</p>'+
  '<h3>Try a lost confirmation</h3><p>Inject a tool timeout, wait ten seconds, then choose Compare. A second run uses the same seed and faults with all safeguards enabled. You can combine faults or stop one by clicking its countdown.</p>'+
  '<h3>Model assumptions</h3><p>One tick lasts 250 ms. Each accepted call consumes 100–300 tokens at a flat $1 per million. These figures are illustrative. No model or tool is contacted. Failed agents return after a cooldown.</p>'+
@@ -223,8 +231,11 @@ function comparison(saved){
 $('compare').onclick=()=>comparison()
 $('export').onclick=()=>{
   const report={...run(),metrics:sim.metrics(),protected:replay(other,run(),true),events}
+  saveJson('hatcher-chaos-'+Date.now(),report)
+}
+function saveJson(name,report){
   const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
-  const a=document.createElement('a');a.href=url;a.download='hatcher-chaos-'+Date.now()+'.json';a.click()
+  const a=document.createElement('a');a.href=url;a.download=name+'.json';a.click()
   setTimeout(()=>URL.revokeObjectURL(url),2000)
 }
 function frame(now){
@@ -244,6 +255,6 @@ function frame(now){
   requestAnimationFrame(frame)
 }
 reset()
-linkedRace()
+linkedDemo()
 view.draw(0)
 requestAnimationFrame(frame)
