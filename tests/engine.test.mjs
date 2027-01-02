@@ -4,6 +4,20 @@ import {readFileSync} from 'node:fs'
 import {newEngine} from '../web/engine.js'
 const bin=readFileSync('web/engine.wasm')
 const engine=()=>newEngine(bin)
+test('challenge scores cap spending and remain independent of the swarm',()=>{
+  const sim=engine()
+  sim.reset(100,33)
+  const before=sim.s.slice()
+  for(let mode=0;mode<3;mode++){
+    for(let i=0;i<8;i++){
+      const score=sim.challenge(mode,!!(i&1),!!(i&2),!!(i&4))
+      assert.ok(score.cost<=200&&score.done+score.skipped<=100)
+      if(i===7)assert.ok(score.done===100&&score.duplicates===0)
+    }
+  }
+  assert.throws(()=>sim.challenge(3,false,false,false))
+  assert.deepEqual(sim.s,before)
+})
 test('block indexer recovers gaps, redeliveries and forks without touching the swarm',()=>{
   const sim=engine()
   sim.reset(200,33)

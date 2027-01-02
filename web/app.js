@@ -1,4 +1,5 @@
-import {openChain,chainIds} from './chain.js'
+import {share,chart,challenge} from './lab.js'
+import {openChain,chainIds,traceSpec} from './chain.js'
 import {openRace} from './race.js'
 import { newEngine,replay,readRun } from './engine.js'
 import { sky } from './sky.js'
@@ -182,8 +183,20 @@ function modal(title,content){
 }
 $('race').onclick=()=>openRace(sim,modal,icon)
 $('chain').onclick=()=>openChain(sim,modal,icon,saveJson)
+$('challenge').onclick=()=>challenge(sim,modal)
 function linkedDemo(){
   const id=location.hash.slice(1)
+  if(!$('modal').open&&id.length<=8000){
+    try{
+      if(id==='challenge'||id.startsWith('challenge-'))return challenge(sim,modal,id.split('-')[1])
+      if(id.startsWith('run-'))return comparison(readRun(JSON.parse(atob(id.slice(4)))))
+      if(id.startsWith('trace-')){
+        const [scenario,value]=id.slice(6).split('~')
+        const input=scenario==='slot-33'?{type:'recording',slot:33,timing:value}:{type:'simulation',scenario,affected:Number(value)}
+        return openChain(sim,modal,icon,saveJson,...traceSpec(input))
+      }
+    }catch{modal('Cannot open this run','<p>Check the link or replay a saved JSON file.</p>');return}
+  }
   if(chainIds.includes(id)){
     if(!$('modal').open)openChain(sim,modal,icon,saveJson,id)
     else if($('modal').classList.contains('chainLab'))document.getElementById('tab-'+id).click()
@@ -213,7 +226,13 @@ function comparison(saved){
     rows.map(([n,k])=>'<tr><td>'+n+'</td><td>'+fmt(m[k],k)+'</td><td>'+fmt(b[k],k)+'</td></tr>').join('')+'</table>'+
     '<p>'+(m.duplicates>b.duplicates?num(m.duplicates-b.duplicates)+' fewer duplicate actions with safeguards.':'Try a tool timeout with idempotency off to see the effect of a lost acknowledgement.')+'</p>'+
     (b.budgetHalt?'<p>Protected mode reached the budget cap.</p>':'')+
-    '<div style="margin-top:16px"><input type="file" id="file" hidden accept=".json"><button id="load">Replay saved JSON</button> <button id="current" '+(saved?'':'hidden')+'>Current run</button><p id="fileError" role="alert"></p></div>')
+    '<div style="margin-top:16px"><div class="labActions"><button id="chart">Save PNG</button><button id="shareRun">Copy replay link</button></div><input type="file" id="file" hidden accept=".json"><button id="load">Replay saved JSON</button> <button id="current" '+(saved?'':'hidden')+'>Current run</button><p id="fileError" role="alert"></p></div>')
+  $('chart').onclick=()=>chart('Swarm / '+num(source.agents)+' agents · seed '+source.seed,['Original','Protected'],
+    rows.filter(([,k])=>['requests','retries','duplicates','completed','costUSD'].includes(k)).map(([label,k])=>[label,m[k],b[k]]))
+  $('shareRun').onclick=e=>{
+    const commands=source.commands.map(({type,tick,args})=>({type,tick,args}))
+    share(e.currentTarget,'run-'+btoa(JSON.stringify({...source,version:1,commands})))
+  }
   $('current').onclick=()=>comparison()
   $('load').onclick=()=>$('file').click()
   $('file').onchange=async e=>{
@@ -221,10 +240,12 @@ function comparison(saved){
     if(!file)return
     try {
       if(file.size>5000000)throw Error('Too large')
-      const savedRun=readRun(JSON.parse(await file.text()))
-      if(e.target.isConnected&&$('modal').open)comparison(savedRun)
+      const data=JSON.parse(await file.text())
+      if(!e.target.isConnected||!$('modal').open)return
+      if(data?.type==='recording'||data?.type==='simulation')openChain(sim,modal,icon,saveJson,...traceSpec(data))
+      else comparison(readRun(data))
     }catch{
-      if(e.target.isConnected)$('fileError').textContent='Choose a Hatcher Chaos v1 JSON export under 5 MB.'
+      if(e.target.isConnected)$('fileError').textContent='Choose a Hatcher Chaos v1 JSON export or blockchain trace under 5 MB.'
     }
   }
 }

@@ -7,6 +7,14 @@ button:hover,select:hover{background:#202f46;border-color:#485c77}button:active{
 button:disabled{opacity:.55;cursor:default}
 button.plain,[data-help]{background:none;border:0;color:var(--muted);padding:0 8px}button.plain:hover,[data-help]:hover{color:white;background:#253249}
 svg{width:17px;height:17px;flex-shrink:0;display:block}
+.labTitle{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#challenge{height:30px;font-size:12px;padding:0 10px;background:#423682;color:#fff;border:1px solid #8677ff}
+.labActions{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.labActions button{flex:1;min-width:118px;height:auto;padding:10px;white-space:normal}
+.labActions button[aria-pressed=true]{background:#423682;color:#fff;border-color:#8677ff}
+#score{background:#101f36;color:#c5d6ef;border:1px solid #304463;border-radius:12px;padding:18px;margin-top:18px;font-size:13px}
+#score b{font-size:20px;color:#8ef2d4}
+#score progress{display:block;width:100%;margin:12px 0;accent-color:#62dec0}
 nav,main,footer{max-width:1670px;margin:auto;padding:0 var(--pad)}
 nav,.row,.toolbar,.eventHead,.legend,.tools,.brand,.zoom,footer,footer span,.guards label,.limits{display:flex;align-items:center}
 .spacer{flex:1}
@@ -226,6 +234,7 @@ dialog.racing{width:min(540px,95vw);padding:22px 26px}
 #chain{background:#242241;border-color:#494375;color:#c5bfff}
 #chain:hover{background:#363255}
 dialog.chainLab{width:min(720px,96vw);padding:22px 26px;max-height:94dvh}
+.chainActions{flex-wrap:wrap}
 .chainLab .choices{display:flex;padding:4px;gap:3px;background:#091322;border:1px solid var(--line);border-radius:11px;margin:14px 0}
 .chainLab .choices button{padding:0 4px;flex:1;background:transparent;border:0;color:#b1c0d7;border-radius:7px;line-height:1.16}
 .chainLab .choices button[aria-pressed=true]{color:#eeedff;background:#403974}

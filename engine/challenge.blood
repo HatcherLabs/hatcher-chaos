@@ -1,0 +1,25 @@
+namespace chaos
+
+// 100 jobs in arrival order. The three policies are failover, compact
+// prompts and extended deadlines. One credit buys one small request.
+@export("chaos_challenge")
+pub fn challenge(mut out: [u32], incident: u32, fallback: u32, compact: u32, deadline: u32) -> u32 {
+    if out.len() < 4 || incident > 2 || fallback > 1 || compact > 1 || deadline > 1 { return 0 }
+    for i in 0..4 { out[i] = 0 }
+    for i in 0..100 {
+        let offline = incident == 0 && i % 4 == 0
+        let late = incident == 2 && i % 3 == 0
+        let size: u32 = if compact == 1 { 1 } else if incident == 1 { 4 } else { 2 }
+        let extra: u32 = if offline && fallback == 1 { 2 } else { 0 }
+        let retry: u32 = if late && deadline == 0 { size } else { 0 }
+        let cost = size + extra + retry
+        if out[1] + cost > 200 {
+            out[2] += 1
+        } else {
+            out[1] += cost
+            if !offline || fallback == 1 { out[0] += 1 }
+            if retry > 0 { out[3] += 1 }
+        }
+    }
+    1
+}

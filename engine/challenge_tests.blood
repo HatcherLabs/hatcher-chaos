@@ -1,0 +1,13 @@
+namespace chaos
+
+test "incident scores include cap refusals and duplicate deliveries" {
+    let v: Vec<u32> = Vec.filled(4, 0)
+    assert challenge(mut v, 0, 0, 0, 0) == 1 && v[0] == 75
+    assert challenge(mut v, 1, 0, 0, 0) == 1 && v[0] == 50 && v[2] == 50
+    assert challenge(mut v, 2, 0, 1, 0) == 1 && v[3] == 34
+    for i in 0..3 {
+        assert challenge(mut v, i.to_u32(), 1, 1, 1) == 1
+        assert v[0] == 100 && v[1] <= 200 && v[2] == 0 && v[3] == 0
+    }
+    assert challenge(mut v, 3, 0, 0, 0) == 0
+}

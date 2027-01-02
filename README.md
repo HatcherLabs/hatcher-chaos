@@ -8,6 +8,10 @@ What happens if a tool sends an email and the acknowledgement never arrives? Sim
 
 The browser and native CLI share a deterministic [Blood](https://github.com/anomalyco/blood) engine. The standalone HTML includes WebAssembly, scripts, fonts and artwork. Open it directly in a modern browser. No server, model account or API key is required.
 
+## [Chaos Challenge](https://hatcher.host/opensource/chaos#challenge)
+
+Complete 100 jobs with 200 simulated credits and no duplicates. Try three separate incidents with failover, compact prompts and longer deadlines. The Blood engine scores each policy. Save a PNG or copy a link with your choices. Compare also exports a PNG and a replay link for short swarm timelines. Links use the public demo URL and carry numeric simulation settings in the fragment. No private log text is included.
+
 ## Try it in 20 seconds
 
 1. Keep 1,000 agents, exponential backoff and idempotency off.
@@ -30,7 +34,7 @@ The other tabs run synthetic Blood models. Each height from 101 to 108 has one c
 | [Redelivery](https://hatcher.host/opensource/chaos#redelivery) | Notifications repeat from block 103 | Writes remember stable event IDs |
 | [Chain reorg](https://hatcher.host/opensource/chaos#reorg) | Another branch replaces provisional blocks | Writes wait for the final branch |
 
-These simplified models assume successful recovery and omit latency and storage costs. **Save data** downloads the selected result as JSON. These snapshots are separate from the swarm's replay format. No RPC endpoint, wallet or network access is required.
+These simplified models assume successful recovery and omit latency and storage costs. **Save data** downloads the selected result as JSON. Use **Compare → Replay saved JSON** to reopen a blockchain experiment. It recomputes from the scenario and affected block count or selects the bundled Slot 33 capture by timing. Imported totals and capture contents are ignored. These snapshots are separate from the swarm's replay format. No RPC endpoint, wallet or network access is required.
 
 ## [Two agents, one job](https://hatcher.host/opensource/chaos#job-race)
 

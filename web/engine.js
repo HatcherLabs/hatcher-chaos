@@ -36,6 +36,12 @@ export const newEngine = bytes => {
       const [completed,attempts,deliveries,a,b,keyA,keyB]=new Uint32Array(wasm.memory.buffer,racePtr,7)
       return {completed,attempts,deliveries,states:[a,b],keys:[keyA,keyB]}
     },
+    challenge(id,fallback,compact,deadline){
+      if(![0,1,2].includes(id)||![fallback,compact,deadline].every(x=>typeof x==='boolean'))throw Error('Invalid challenge')
+      checked(wasm.chaos_challenge(indexPtr,10,id,+fallback,+compact,+deadline))
+      const [done,cost,skipped,duplicates]=new Uint32Array(wasm.memory.buffer,indexPtr,4)
+      return {done,cost,skipped,duplicates}
+    },
     step:()=>wasm.chaos_step(ptr,size),
     replay(run,protectedMode){
       const length=run.commands.length*6

@@ -1,3 +1,4 @@
+import {share} from './lab.js'
 import capture from '../examples/slot-33.json'
 
 const $=id=>document.getElementById(id)
@@ -24,12 +25,19 @@ function choices(group,items,active){
     '<button id="tab-'+id+'" aria-pressed="'+(id===active)+'">'+text+'</button>').join('')+'</div>'
 }
 
-export function openChain(sim,modal,icon,saveJson,id='slot-33'){
-  let timing='restart-mixed',affected=3,report
+export function traceSpec(data){
+  if(data?.type==='simulation'&&chainIds.slice(1).includes(data.scenario)&&Number.isInteger(data.affected)&&data.affected>=0&&data.affected<=6)
+    return [data.scenario,data.affected]
+  if(data?.type==='recording'&&data.slot===capture.slot&&typeof data.timing==='string'&&Object.hasOwn(timings,data.timing))
+    return ['slot-33',data.timing]
+  throw Error('Unknown experiment')
+}
+export function openChain(sim,modal,icon,saveJson,id='slot-33',setting){
+  let timing=typeof setting==='string'?setting:'restart-mixed',affected=typeof setting==='number'?setting:3,report
   modal('Blockchain infrastructure',
     choices('Experiment',[['slot-33','Slot 33'],...experiments.map(x=>[x.id,x.name])],id)+
     '<div id="experiment"></div><div class="chainActions"><span id="chainSource"></span>'+
-    '<button id="saveTrace">'+icon('Download')+' Save data</button></div>')
+    '<button id="shareTrace">Copy link</button><button id="saveTrace">'+icon('Download')+' Save data</button></div>')
   const dlg=$('modal')
   dlg.classList.add('chainLab')
   const place=$('experiment')
@@ -98,6 +106,7 @@ export function openChain(sim,modal,icon,saveJson,id='slot-33'){
     address('#'+id)
   }
   for(const key of chainIds)$('tab-'+key).onclick=()=>select(key)
+  $('shareTrace').onclick=e=>share(e.currentTarget,'trace-'+id+'~'+(report.timing??affected))
   $('saveTrace').onclick=()=>saveJson('hatcher-chaos-'+id+'-'+(report.timing??affected),report)
   dlg.addEventListener('close',()=>{
     dlg.classList.remove('chainLab')
