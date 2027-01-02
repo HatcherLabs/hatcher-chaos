@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {newEngine} from '../web/engine.js'
+import {newEngine,readRun} from '../web/engine.js'
 const bin=readFileSync('web/engine.wasm')
 const engine=()=>newEngine(bin)
 test('challenge scores cap spending and remain independent of the swarm',()=>{
@@ -133,4 +133,32 @@ test('two workers, one job, zero retries and independent swarm state',()=>{
     assert.throws(()=>sim.race(...args),/Invalid race/)
   }
   assert.deepEqual(sim.s,before)
+})
+
+test('readRun preserves same-tick order and rejects backwards ticks',()=>{
+  const sameTick={
+    version:1,
+    agents:100,
+    seed:42,
+    ticks:10,
+    commands:[
+      {tick:0,type:'config',args:[2,false,0,false]},
+      {tick:0,type:'fault',args:[1,5]}
+    ]
+  }
+  const parsed=readRun(sameTick)
+  assert.deepEqual(parsed.commands,sameTick.commands)
+  assert.deepEqual(parsed.commands.map(c=>c.type),['config','fault'])
+
+  const backwards={
+    version:1,
+    agents:100,
+    seed:42,
+    ticks:10,
+    commands:[
+      {tick:2,type:'config',args:[2,false,0,false]},
+      {tick:1,type:'fault',args:[1,5]}
+    ]
+  }
+  assert.throws(()=>readRun(backwards),/Invalid Hatcher Chaos recording/)
 })
